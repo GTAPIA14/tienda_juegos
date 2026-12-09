@@ -168,6 +168,8 @@
                 Bienvenido, {{ user.username }}
             </span>
 
+            <a href="{% url 'mis_pedidos' %}">Mis pedidos</a>
+
             <a href="{% url 'logout' %}"
                onclick="event.preventDefault(); this.nextElementSibling.submit();">
                 Cerrar sesión

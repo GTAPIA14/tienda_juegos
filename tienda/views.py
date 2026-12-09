@@ -213,16 +213,42 @@ def detalle_juego(request, juego_id):
         contexto
     )
 
+# ==========================================
+# MIS PEDIDOS
+# ==========================================
+
+@login_required(login_url='login')
+def mis_pedidos(request):
+
+    pedidos = Pedido.objects.filter(
+        usuario=request.user
+    ).select_related(
+        'juego'
+    ).order_by(
+        '-fecha_pedido'
+    )
+
+    contexto = {
+        'pedidos': pedidos
+    }
+
+    return render(
+        request,
+        'tienda/mis_pedidos.html',
+        contexto
+    )   
 
 # ==========================================
 # COMPROBANTE DEL PEDIDO
 # ==========================================
 
+@login_required(login_url='login')
 def comprobante(request, codigo):
 
     pedido = get_object_or_404(
         Pedido,
-        codigo=codigo
+        codigo=codigo,
+        usuario=request.user
     )
 
     contexto = {
