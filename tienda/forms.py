@@ -79,24 +79,8 @@ class RegistroForm(UserCreationForm):
 # FORMULARIO DE PEDIDOS
 # ==========================================
 
+
 class PedidoForm(forms.Form):
-
-    nombre_cliente = forms.CharField(
-        max_length=150,
-        label="Nombre completo",
-        widget=forms.TextInput(attrs={
-            'class': 'campo',
-            'placeholder': 'Ingresa tu nombre completo'
-        })
-    )
-
-    correo = forms.EmailField(
-        label="Correo electrónico",
-        widget=forms.EmailInput(attrs={
-            'class': 'campo',
-            'placeholder': 'ejemplo@correo.com'
-        })
-    )
 
     telefono = forms.CharField(
         max_length=20,

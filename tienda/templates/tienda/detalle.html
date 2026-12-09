@@ -60,7 +60,6 @@
 </style>
 {% endblock %}
 
-
 {% block contenido %}
 
 <a href="{% url 'inicio' %}">← Volver al catálogo</a>
@@ -74,7 +73,6 @@
     </div>
 
     <div>
-
         <h2>{{ juego.nombre }}</h2>
 
         <p>
@@ -108,11 +106,9 @@
         {% else %}
             <p style="color:green;">Disponible</p>
         {% endif %}
-
     </div>
 
 </div>
-
 
 <div class="formulario-pedido">
 
@@ -120,10 +116,12 @@
 
     {% if juego.stock > 0 %}
 
-        <p>Completa tus datos para solicitar este juego.</p>
+        <p>
+            Tu nombre y correo se obtendrán desde tu cuenta.
+            Completa los siguientes datos para realizar el pedido.
+        </p>
 
         <form method="POST">
-
             {% csrf_token %}
 
             {{ form.as_p }}
@@ -131,7 +129,6 @@
             <button type="submit" class="boton">
                 Confirmar pedido
             </button>
-
         </form>
 
     {% else %}

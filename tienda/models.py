@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 import uuid
@@ -80,6 +81,15 @@ class Juego(models.Model):
 
 
 class Pedido(models.Model):
+
+    usuario = models.ForeignKey(
+    settings.AUTH_USER_MODEL,
+    on_delete=models.CASCADE,
+    related_name='pedidos',
+    null=True,
+    blank=True,
+    verbose_name="Usuario"
+    )
 
     codigo = models.CharField(
         max_length=12,

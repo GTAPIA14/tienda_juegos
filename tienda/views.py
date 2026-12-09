@@ -1,16 +1,15 @@
+
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db import transaction
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.decorators import login_required
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .models import Juego, Categoria, Pedido
 from .forms import PedidoForm, RegistroForm
 
-
-# ==========================================
-# CATALOGO PUBLICO
-# ==========================================
 
 # ==========================================
 # REGISTRO DE USUARIOS
@@ -46,7 +45,16 @@ def registro(request):
 
 def iniciar_sesion(request):
 
+    siguiente = request.POST.get('next') or request.GET.get('next')
+
     if request.user.is_authenticated:
+
+        if siguiente and url_has_allowed_host_and_scheme(
+            siguiente,
+            allowed_hosts={request.get_host()}
+        ):
+            return redirect(siguiente)
+
         return redirect('inicio')
 
     form = AuthenticationForm(
@@ -60,10 +68,17 @@ def iniciar_sesion(request):
 
         login(request, usuario)
 
+        if siguiente and url_has_allowed_host_and_scheme(
+            siguiente,
+            allowed_hosts={request.get_host()}
+        ):
+            return redirect(siguiente)
+
         return redirect('inicio')
 
     contexto = {
-        'form': form
+        'form': form,
+        'next': siguiente,
     }
 
     return render(
@@ -84,6 +99,10 @@ def cerrar_sesion(request):
 
     return redirect('inicio')
 
+
+# ==========================================
+# CATALOGO PUBLICO
+# ==========================================
 
 def inicio(request):
 
@@ -107,13 +126,18 @@ def inicio(request):
         'categoria_seleccionada': categoria_id,
     }
 
-    return render(request, 'tienda/inicio.html', contexto)
+    return render(
+        request,
+        'tienda/inicio.html',
+        contexto
+    )
 
 
 # ==========================================
 # DETALLE Y FORMULARIO DE PEDIDO
 # ==========================================
 
+@login_required(login_url='login')
 def detalle_juego(request, juego_id):
 
     juego = get_object_or_404(
@@ -130,7 +154,6 @@ def detalle_juego(request, juego_id):
 
         with transaction.atomic():
 
-            # Consultar nuevamente el juego y bloquearlo
             juego_actual = get_object_or_404(
                 Juego.objects.select_for_update(),
                 id=juego_id,
@@ -153,24 +176,25 @@ def detalle_juego(request, juego_id):
 
             else:
 
-                # Crear el pedido
                 pedido = Pedido.objects.create(
+                    usuario=request.user,
                     juego=juego_actual,
-                    nombre_cliente=form.cleaned_data['nombre_cliente'],
-                    correo=form.cleaned_data['correo'],
+                    nombre_cliente=(
+                        request.user.get_full_name()
+                        or request.user.username
+                    ),
+                    correo=request.user.email,
                     telefono=form.cleaned_data['telefono'],
                     cantidad=cantidad,
                     precio_unitario=juego_actual.precio
                 )
 
-                # Descontar el stock
                 juego_actual.stock -= cantidad
 
                 juego_actual.save(
                     update_fields=['stock']
                 )
 
-                # Redirigir al comprobante
                 return redirect(
                     'comprobante',
                     codigo=pedido.codigo
@@ -180,7 +204,7 @@ def detalle_juego(request, juego_id):
 
     contexto = {
         'juego': juego,
-        'form': form,
+        'form': form
     }
 
     return render(
