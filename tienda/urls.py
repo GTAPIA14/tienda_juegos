@@ -32,4 +32,22 @@ urlpatterns = [
         views.comprobante,
         name='comprobante'
     ),
+        # API REST PUBLICA
+    path(
+        'api/categorias/',
+        views.CategoriaAPIView.as_view(),
+        name='api_categorias'
+    ),
+
+    path(
+        'api/juegos/',
+        views.JuegoListAPIView.as_view(),
+        name='api_juegos'
+    ),
+
+    path(
+        'api/juegos/<int:pk>/',
+        views.JuegoDetailAPIView.as_view(),
+        name='api_juego_detalle'
+    ),
 ]

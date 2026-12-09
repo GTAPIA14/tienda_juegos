@@ -1,4 +1,8 @@
+from rest_framework import generics
+from rest_framework.permissions import AllowAny
+from django.db.models import Q
 
+from .serializers import CategoriaSerializer, JuegoSerializer
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db import transaction
 from django.contrib.auth import login, logout
@@ -261,3 +265,61 @@ def comprobante(request, codigo):
         'tienda/comprobante.html',
         contexto
     )
+# ==========================================
+# API REST PUBLICA
+# ==========================================
+
+
+# LISTAR CATEGORIAS
+class CategoriaAPIView(generics.ListAPIView):
+
+    queryset = Categoria.objects.all()
+
+    serializer_class = CategoriaSerializer
+
+    permission_classes = [AllowAny]
+
+
+# LISTAR JUEGOS Y FILTRAR
+class JuegoListAPIView(generics.ListAPIView):
+
+    serializer_class = JuegoSerializer
+
+    permission_classes = [AllowAny]
+
+    def get_queryset(self):
+
+        juegos = Juego.objects.filter(
+            disponible=True
+        ).select_related(
+            'categoria'
+        )
+
+        categoria_id = self.request.query_params.get('categoria')
+
+        busqueda = self.request.query_params.get('buscar')
+
+        if categoria_id:
+            juegos = juegos.filter(
+                categoria_id=categoria_id
+            )
+
+        if busqueda:
+            juegos = juegos.filter(
+                Q(nombre__icontains=busqueda) |
+                Q(descripcion__icontains=busqueda)
+            )
+
+        return juegos
+
+
+# DETALLE DE UN JUEGO
+class JuegoDetailAPIView(generics.RetrieveAPIView):
+
+    queryset = Juego.objects.filter(
+        disponible=True
+    ).select_related('categoria')
+
+    serializer_class = JuegoSerializer
+
+    permission_classes = [AllowAny]
