@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -39,10 +40,15 @@
             margin-right: 25px;
         }
 
+        nav a:hover {
+            text-decoration: underline;
+        }
+
         .contenedor {
             width: 86%;
             max-width: 1200px;
             margin: 35px auto;
+            min-height: 100px;
         }
 
         .boton {
@@ -54,6 +60,10 @@
             border: none;
             border-radius: 5px;
             cursor: pointer;
+        }
+
+        .boton:hover {
+            background: #344f69;
         }
 
         footer {
@@ -69,6 +79,74 @@
             border: 1px solid #ccc;
             border-radius: 5px;
         }
+
+        /* FORMULARIOS DE USUARIO */
+
+        .contenedor-formulario {
+            max-width: 500px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .contenedor-formulario h2 {
+            text-align: center;
+            margin-top: 0;
+            color: #263b50;
+        }
+
+        .grupo-campo {
+            margin-bottom: 18px;
+        }
+
+        .grupo-campo label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        .grupo-campo input {
+            width: 100%;
+        }
+
+        .contenedor-formulario button {
+            width: 100%;
+            padding: 12px;
+            background: #263b50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .contenedor-formulario button:hover {
+            background: #344f69;
+        }
+
+        .contenedor-formulario p {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .contenedor-formulario a {
+            color: #263b50;
+            font-weight: bold;
+        }
+
+        .error, .errores {
+            color: #c62828;
+            font-size: 14px;
+        }
+
+        .ayuda-campo {
+            display: block;
+            color: #666;
+            font-size: 12px;
+            margin-top: 5px;
+        }
     </style>
 
     {% block estilos %}{% endblock %}
@@ -83,6 +161,31 @@
 
     <nav>
         <a href="{% url 'inicio' %}">Inicio</a>
+
+        {% if user.is_authenticated %}
+
+            <span style="color: white; margin-right: 20px;">
+                Bienvenido, {{ user.username }}
+            </span>
+
+            <a href="{% url 'logout' %}"
+               onclick="event.preventDefault(); this.nextElementSibling.submit();">
+                Cerrar sesión
+            </a>
+
+            <form method="POST"
+                  action="{% url 'logout' %}"
+                  style="display: none;">
+                {% csrf_token %}
+            </form>
+
+        {% else %}
+
+            <a href="{% url 'registro' %}">Registrarse</a>
+
+            <a href="{% url 'login' %}">Iniciar sesión</a>
+
+        {% endif %}
     </nav>
 
     <main class="contenedor">

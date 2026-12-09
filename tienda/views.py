@@ -1,14 +1,89 @@
-
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db import transaction
+from django.contrib.auth import login, logout
+from django.contrib.auth.forms import AuthenticationForm
+from django.views.decorators.http import require_POST
 
 from .models import Juego, Categoria, Pedido
-from .forms import PedidoForm
+from .forms import PedidoForm, RegistroForm
 
 
 # ==========================================
 # CATALOGO PUBLICO
 # ==========================================
+
+# ==========================================
+# REGISTRO DE USUARIOS
+# ==========================================
+
+def registro(request):
+
+    if request.user.is_authenticated:
+        return redirect('inicio')
+
+    form = RegistroForm(request.POST or None)
+
+    if request.method == 'POST' and form.is_valid():
+
+        form.save()
+
+        return redirect('login')
+
+    contexto = {
+        'form': form
+    }
+
+    return render(
+        request,
+        'tienda/registro.html',
+        contexto
+    )
+
+
+# ==========================================
+# INICIO DE SESION
+# ==========================================
+
+def iniciar_sesion(request):
+
+    if request.user.is_authenticated:
+        return redirect('inicio')
+
+    form = AuthenticationForm(
+        request,
+        data=request.POST or None
+    )
+
+    if request.method == 'POST' and form.is_valid():
+
+        usuario = form.get_user()
+
+        login(request, usuario)
+
+        return redirect('inicio')
+
+    contexto = {
+        'form': form
+    }
+
+    return render(
+        request,
+        'tienda/login.html',
+        contexto
+    )
+
+
+# ==========================================
+# CIERRE DE SESION
+# ==========================================
+
+@require_POST
+def cerrar_sesion(request):
+
+    logout(request)
+
+    return redirect('inicio')
+
 
 def inicio(request):
 
