@@ -1,4 +1,7 @@
-
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
+)
 from django.urls import path
 from . import views
 
@@ -49,5 +52,30 @@ urlpatterns = [
         'api/juegos/<int:pk>/',
         views.JuegoDetailAPIView.as_view(),
         name='api_juego_detalle'
+    ),
+    # AUTENTICACION JWT
+    path(
+        'api/token/',
+        TokenObtainPairView.as_view(),
+        name='token_obtener'
+    ),
+
+    path(
+        'api/token/refresh/',
+        TokenRefreshView.as_view(),
+        name='token_renovar'
+    ),
+    # API PRIVADA - PEDIDOS
+
+    path(
+        'api/pedidos/',
+        views.PedidoListCreateAPIView.as_view(),
+        name='api_pedidos'
+    ),
+
+    path(
+        'api/pedidos/<int:pk>/',
+        views.PedidoDetailAPIView.as_view(),
+        name='api_pedido_detalle'
     ),
 ]

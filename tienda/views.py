@@ -1,3 +1,9 @@
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.exceptions import ValidationError
+from rest_framework import status
+from rest_framework.response import Response
+
+from .serializers import PedidoSerializer
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from django.db.models import Q
@@ -13,6 +19,9 @@ from django.views.decorators.http import require_POST
 
 from .models import Juego, Categoria, Pedido
 from .forms import PedidoForm, RegistroForm
+
+from rest_framework.permissions import IsAdminUser
+from .serializers import JuegoStaffSerializer
 
 
 # ==========================================
@@ -313,13 +322,129 @@ class JuegoListAPIView(generics.ListAPIView):
         return juegos
 
 
-# DETALLE DE UN JUEGO
-class JuegoDetailAPIView(generics.RetrieveAPIView):
 
-    queryset = Juego.objects.filter(
-        disponible=True
-    ).select_related('categoria')
+# ==========================================
+# API DE DETALLE Y MODIFICACION DE JUEGOS
+# ==========================================
 
-    serializer_class = JuegoSerializer
+class JuegoDetailAPIView(generics.RetrieveUpdateAPIView):
 
-    permission_classes = [AllowAny]
+    http_method_names = [
+        'get',
+        'patch',
+        'head',
+        'options',
+    ]
+
+    def get_queryset(self):
+
+        if self.request.method == 'GET':
+            return Juego.objects.filter(
+                disponible=True
+            ).select_related('categoria')
+
+        # El personal puede acceder también a juegos no disponibles.
+        return Juego.objects.all().select_related('categoria')
+
+    def get_serializer_class(self):
+
+        if self.request.method == 'GET':
+            return JuegoSerializer
+
+        return JuegoStaffSerializer
+
+    def get_permissions(self):
+
+        if self.request.method in ['GET', 'HEAD', 'OPTIONS']:
+            return [AllowAny()]
+
+        return [IsAdminUser()]
+
+
+# ==========================================
+# API REST PRIVADA - PEDIDOS
+# ==========================================
+
+
+# LISTAR PEDIDOS Y CREAR PEDIDOS
+class PedidoListCreateAPIView(generics.ListCreateAPIView):
+
+    serializer_class = PedidoSerializer
+
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+
+        return Pedido.objects.filter(
+            usuario=self.request.user
+        ).select_related(
+            'juego'
+        ).order_by(
+            '-fecha_pedido'
+        )
+
+    def create(self, request, *args, **kwargs):
+
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        juego_id = serializer.validated_data['juego'].id
+        cantidad = serializer.validated_data['cantidad']
+
+        with transaction.atomic():
+
+            try:
+                juego = Juego.objects.select_for_update().get(
+                    id=juego_id,
+                    disponible=True
+                )
+            except Juego.DoesNotExist:
+                raise ValidationError({
+                    'juego': 'El juego no está disponible.'
+                })
+
+            if juego.stock == 0:
+                raise ValidationError({
+                    'juego': 'Este juego está agotado.'
+                })
+
+            if cantidad > juego.stock:
+                raise ValidationError({
+                    'cantidad': f'Solo quedan {juego.stock} unidades.'
+                })
+
+            pedido = serializer.save(
+                usuario=request.user,
+                juego=juego,
+                nombre_cliente=(
+                    request.user.get_full_name()
+                    or request.user.username
+                ),
+                correo=request.user.email,
+                precio_unitario=juego.precio
+            )
+
+            juego.stock -= cantidad
+
+            juego.save(update_fields=['stock'])
+
+        respuesta = self.get_serializer(pedido)
+
+        return Response(
+            respuesta.data,
+            status=status.HTTP_201_CREATED
+        )
+
+
+# CONSULTAR UN PEDIDO PROPIO
+class PedidoDetailAPIView(generics.RetrieveAPIView):
+
+    serializer_class = PedidoSerializer
+
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+
+        return Pedido.objects.filter(
+            usuario=self.request.user
+        ).select_related('juego')
