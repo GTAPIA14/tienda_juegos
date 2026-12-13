@@ -1,5 +1,17 @@
-Declaro haber usado IA
+Uso de Inteligencia Artificial
 
-Se uso copilot en las partes de codigo html(Base, inicio, detalle, comprobante)
+Se utilizaron 2 herramienta de IA para la elaboracion:
+    -Github Copilot
+    -Gemini
 
-Se uso para el apartado inicial para la creacion de las partes py. models, views, urls
+    Se utilizó GitHub Copilot para:
+
+        - Django: orientación sobre modelos, vistas y formularios.
+        - API REST: apoyo en serializers, endpoints y autenticación JWT.
+
+    Se utilizó Gemini para:
+
+        - Base de datos: ayuda con migraciones y configuración de PostgreSQL.
+        - Seguridad: orientación sobre permisos y validaciones de usuarios.
+        - Despliegue: apoyo en la configuración de Render y solución de errores.
+
