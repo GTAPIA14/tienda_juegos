@@ -44,18 +44,18 @@ Tienda de Juegos de Mesa
 
 5. Rutas de la API
 
-| Método    | Ruta                  | Token | Descripción               |
-|
-| GET       | `/api/categorias/`    | No    | Listar categorías         |
-| GET       | `/api/juegos/`        | No    | Listar juegos             |
-| GET       | `/api/juegos/<id>/`   | No    | Detalle de juego          |
-| POST      | `/api/token/`         | No    | Obtener tokens JWT        |
-| POST      | `/api/token/refresh/` | No    | Renovar token             |
-| GET       | `/api/pedidos/`       | Sí    | Listar pedidos propios    |
-| POST      | `/api/pedidos/`       | Sí    | Registrar pedido          |
-| GET       | `/api/pedidos/<id>/`  | Sí    | Consultar pedido propio   |
-| PATCH     | `/api/juegos/<id>/`   | Sí    | Modificar juego           |
-| DELETE    | `/api/juegos/<id>/`   | Sí    | Método no permitido       |
+    | Método | Ruta | Requiere token | Descripción |
+    |---|---|---|---|
+    | GET | `/api/categorias/` | No | Listar categorías |
+    | GET | `/api/juegos/` | No | Listar juegos disponibles |
+    | GET | `/api/juegos/<id>/` | No | Consultar detalle de un juego |
+    | POST | `/api/token/` | No | Obtener tokens JWT |
+    | POST | `/api/token/refresh/` | No | Renovar token de acceso |
+    | GET | `/api/pedidos/` | Sí | Listar pedidos propios |
+    | POST | `/api/pedidos/` | Sí | Registrar un pedido |
+    | GET | `/api/pedidos/<id>/` | Sí | Consultar un pedido propio |
+    | PATCH | `/api/juegos/<id>/` | Sí (staff) | Modificar un juego |
+    | DELETE | `/api/juegos/<id>/` | Sí | Método no permitido |
 
     Ejemplos de peticiones(Se uso Thunder Client para las pruebas): 
 
